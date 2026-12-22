@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TV Week Fit</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden;cursor:none;font-family:Arial,Helvetica,sans-serif;color:#fff}
+.s{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;-webkit-transition:opacity .8s;-o-transition:opacity .8s;transition:opacity .8s;background:#000}
+.s.on{opacity:1}
+.s img,.s video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000}
+#msg{position:absolute;left:0;right:0;bottom:40px;text-align:center;font-size:28px;z-index:9}
+#msg span{background:rgba(0,0,0,.7);padding:12px 24px;border-radius:8px}
+#bar{position:absolute;left:0;bottom:0;height:5px;width:0;background:#e1241b;z-index:8}
+</style>
+</head><body>
+<div id="stage"></div><div id="bar"></div>
+<div id="msg"><span>Carregando anúncios…</span></div>
+<script>
+// Ordem e tempo (segundos) de cada anuncio. id = arquivo no Google Drive (pasta TV OLIMPICO).
+var PLAYLIST = [
+  {nome:'Pinguins',     id:'134vyu959-WXqhY3XvlLfcaEIIdy-s9cg', sec:60, video:true},
+  {nome:'Funcional',    id:'1_gW9PNK0kHYL1OVcxjXy5m8LRsfcfoI_', sec:15},
+  {nome:'Maverocky',    id:'1i_mPD94pMkmqj4SGXX4HQ9C0eL6esFEt', sec:12},
+  {nome:'Spinning',     id:'1kP_m0xFXa7-XpsXIaH9Ah7rmb0S3XJXs', sec:15},
+  {nome:'Week Fit',     id:'1gy-_vJ400g5BoVapMXdcDhEXTL4aVjX0', sec:60, video:true},
+  {nome:'Pilates',      id:'1GetDQQFj1hZd4jVU4HjMMnhd7DFJo_wm', sec:10},
+  {nome:'FitDance',     id:'1Ir_5l5JrQq4uR6BxF4aEdGoL2G9mi9HK', sec:15},
+  {nome:'Milli e Nina', id:'1OMKWmbAizfIdMR2zn8xwWcbV4uyHxo-j', sec:60, video:true},
+  {nome:'Anuncie',      id:'1N3mld5kokkEmulW-Yo9uVRyNH9nb9vFX', sec:10},
+  {nome:'RitBox',       id:'1x7Mx0q2r41oaCULt-7TAkTwaKfZG8gDv', sec:12}
+];
+</script>
+<script>
+(function(){
+  var stage=document.getElementById('stage'), msg=document.getElementById('msg'), bar=document.getElementById('bar');
+  var i=-1, cur=null, timer=null, fails=0, ok=0, t0=0, dur=1;
+  function url(it){ return 'https://drive.usercontent.google.com/download?id='+it.id+'&export=download'; }
+  function say(t){ msg.innerHTML=t?'<span>'+t+'</span>':''; }
+  function preload(k){ var it=PLAYLIST[k%PLAYLIST.length]; if(!it.video){ var im=new Image(); im.src=url(it); } }
+  function fail(){ fails++; if(ok===0 && fails>=PLAYLIST.length){ say('Não consegui abrir os arquivos do Drive. Verifique se a pasta TV OLIMPICO está compartilhada como "Qualquer pessoa com o link".'); } clearTimeout(timer); timer=setTimeout(next,1500); }
+  function next(){
+    clearTimeout(timer);
+    i=(i+1)%PLAYLIST.length;
+    var it=PLAYLIST[i], old=cur, d=document.createElement('div'), el;
+    d.className='s';
+    if(it.video){
+      el=document.createElement('video');
+      el.muted=true; el.setAttribute('muted',''); el.setAttribute('playsinline',''); el.setAttribute('autoplay','');
+      el.onended=function(){ next(); };
+      el.onerror=fail;
+      el.onloadedmetadata=function(){ if(el.duration && isFinite(el.duration)) dur=el.duration; };
+      el.src=url(it);
+      el.oncanplay=function(){ ok++; say(''); };
+      try{ var p=el.play(); if(p && p['catch']) p['catch'](function(){}); }catch(e){}
+    }else{
+      el=document.createElement('img');
+      el.onload=function(){ ok++; say(''); };
+      el.onerror=fail;
+      el.src=url(it);
+    }
+    d.appendChild(el); stage.appendChild(d); cur=d;
+    setTimeout(function(){ d.className='s on'; },50);
+    if(old){ old.className='s'; setTimeout(function(){ if(old.parentNode) old.parentNode.removeChild(old); },1000); }
+    dur=it.sec; t0=new Date().getTime();
+    timer=setTimeout(next,it.sec*1000);
+    preload(i+1);
+  }
+  setInterval(function(){ var p=(new Date().getTime()-t0)/(dur*1000); if(p>1)p=1; bar.style.width=(p*100)+'%'; },250);
+  document.onkeydown=function(e){ e=e||window.event; var k=e.keyCode;
+    if(k===39){ next(); } if(k===37){ i=(i-2+PLAYLIST.length)%PLAYLIST.length; next(); }
+    if(k===13){ var r=document.documentElement, f=r.requestFullscreen||r.webkitRequestFullscreen||r.mozRequestFullScreen||r.msRequestFullscreen; if(f){ try{ f.call(r); }catch(x){} } } };
+  setTimeout(function(){ location.reload(); }, 6*3600*1000);
+  if(typeof PLAYLIST==='undefined' || !PLAYLIST.length){ say('Playlist vazia.'); return; }
+  next();
+})();
+</script>
+</body></html>
