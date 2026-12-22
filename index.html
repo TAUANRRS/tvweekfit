@@ -15,7 +15,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hid
 </head><body>
 <div id="stage"></div><div id="bar"></div>
 <div id="msg"><span>Carregando anúncios…</span></div>
-<script src="playlist.js?v=5"></script>
+<script src="playlist.js?v=6"></script>
 <script>
 (function(){
   var stage=document.getElementById('stage'), msg=document.getElementById('msg'), bar=document.getElementById('bar');
@@ -23,7 +23,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hid
   function say(t){ msg.innerHTML=t?'<span>'+t+'</span>':''; }
   // Baixa cada arquivo uma vez e guarda na memoria (economiza internet do site).
   function load(it){
-    if(cache[it.src] || !window.XMLHttpRequest || !window.URL || !URL.createObjectURL) return;
+    if(it.video || cache[it.src] || !window.XMLHttpRequest || !window.URL || !URL.createObjectURL) return;
     try{
       var x=new XMLHttpRequest(); x.open('GET', it.src, true); x.responseType='blob';
       x.onload=function(){ if(x.status===200 && x.response){ try{ cache[it.src]=URL.createObjectURL(x.response); }catch(e){} } };
